@@ -95,6 +95,10 @@ class SynologyKachel extends IPSModule
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
     {
+        // Beim Start (KR_INIT) und Herunterfahren sind Visu Design und die Synology-Instanzen evtl. nicht verfügbar
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return;
+        }
         if ($Message === IM_CHANGESETTINGS) { // Theme-Wechsel in „Visu Design“
             $this->Push();
             return;
@@ -133,7 +137,7 @@ class SynologyKachel extends IPSModule
     private function DesignCSS(): string
     {
         $id = $this->DesignID();
-        if ($id <= 0 || !function_exists('W5D_GetCSS')) {
+        if ($id <= 0 || !function_exists('W5D_GetCSS') || IPS_GetKernelRunlevel() !== KR_READY) {
             return '';
         }
         return W5D_GetCSS($id) . (function_exists('W5D_GetTileCSS') ? W5D_GetTileCSS($id) : '');
@@ -296,6 +300,9 @@ class SynologyKachel extends IPSModule
     /** Liest die Zusatzdaten aus der DSM-API (Timer). */
     public function UpdateExtra(): bool
     {
+        if (IPS_GetKernelRunlevel() !== KR_READY) {
+            return false;
+        }
         $this->SetTimerInterval('ApiUpdate', max(30, $this->ReadPropertyInteger('ApiInterval')) * 1000);
         if ($this->IO() === 0) {
             return false;
@@ -559,9 +566,10 @@ class SynologyKachel extends IPSModule
         return $c > 0 && IPS_InstanceExists($c) && IPS_GetInstance($c)['ModuleInfo']['ModuleID'] === self::IO_GUID ? $c : 0;
     }
 
-    private function InstOk(int $id, string $guid): bool
+    private function InstOk($id, string $guid): bool
     {
-        return $id > 0 && @IPS_InstanceExists($id) && IPS_GetInstance($id)['ModuleInfo']['ModuleID'] === $guid;
+        // $id kann false sein, wenn ReadPropertyInteger ohne verfügbare Instanzschnittstelle läuft (Fatal error 01.12.2026)
+        return is_int($id) && $id > 0 && @IPS_InstanceExists($id) && IPS_GetInstance($id)['ModuleInfo']['ModuleID'] === $guid;
     }
 
     private function Instances(): array

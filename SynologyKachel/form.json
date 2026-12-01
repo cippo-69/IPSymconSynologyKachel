@@ -1,5 +1,6 @@
 {
     "elements": [
+        { "type": "ValidationTextBox", "name": "TileTitle", "caption": "Überschrift in der Kachel (leer = keine)", "width": "400px" },
         { "type": "Label", "caption": "Die Kachel hängt an der Synology IO und liest dort zusätzlich Modell, Datenträger, Kameras, Home Mode und Pakete." },
         { "type": "SelectInstance", "name": "SystemID", "caption": "Synology System", "validModules": ["{D04449C0-D59B-5C08-90C1-CB00EA0F92D1}"], "width": "600px" },
         { "type": "SelectInstance", "name": "StorageID", "caption": "Synology Storage (optional)", "validModules": ["{E94AC765-F5C1-0E77-7870-83F9D7EBFD6F}"], "width": "600px" },

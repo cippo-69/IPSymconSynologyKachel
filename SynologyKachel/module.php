@@ -27,6 +27,8 @@ class SynologyKachel extends IPSModule
     {
         parent::Create();
 
+        $this->RegisterPropertyString('TileTitle', 'Synology NAS'); // Überschrift in der Kachel, leer = keine
+
         $this->RegisterPropertyInteger('SystemID', 0);
         $this->RegisterPropertyInteger('StorageID', 0);
         $this->RegisterPropertyInteger('SurveillanceID', 0);
@@ -155,7 +157,7 @@ class SynologyKachel extends IPSModule
 
     public function GetVisualizationTile()
     {
-        $initial = '<script>handleMessage(' . json_encode(json_encode($this->BuildState())) . ');</script>';
+        $initial = '<script>handleMessage(' . json_encode(json_encode((['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState()))) . ');</script>';
         return $this->DesignStyle() . file_get_contents(__DIR__ . '/module.html') . $this->DesignScript() . $initial;
     }
 
@@ -599,7 +601,7 @@ class SynologyKachel extends IPSModule
 
     private function Push(): void
     {
-        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + $this->BuildState()));
+        $this->UpdateVisualizationValue(json_encode(['design' => $this->DesignCSS()] + (['title' => $this->ReadPropertyString('TileTitle')] + $this->BuildState())));
     }
 
     private function BuildState(): array
